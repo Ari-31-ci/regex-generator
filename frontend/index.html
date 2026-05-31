@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Regex Generator</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-top: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .transition-box {
+            background: #f9fafc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .transition-box input {
+            width: 80px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-add {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-generate {
+            background: #28a745;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .output-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #111;
+            color: #00ff9d;
+            border-radius: 8px;
+            font-family: monospace;
+            min-height: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>FA → Regex Generator</h2>
+
+    <label>Number of States</label>
+    <input id="states" type="number">
+
+    <label>Start State</label>
+    <input id="start" type="number">
+
+    <label>Final States (comma separated)</label>
+    <input id="finals">
+
+    <h3>Transitions</h3>
+    <div id="transitions"></div>
+
+    <button class="btn-add" onclick="addTransition()">+ Add Transition</button>
+    <button class="btn-generate" onclick="generate()">Generate Regex</button>
+
+    <h3>Output</h3>
+    <div id="output" class="output-box">Your regex will appear here...</div>
+
+</div>
+
+<script>
+function addTransition() {
+    const div = document.createElement("div");
+    div.className = "transition-box";
+
+    div.innerHTML = `
+        <input type="number" class="from" placeholder="From">
+        <input type="text" class="symbol" maxlength="1" placeholder="Symbol">
+        <input type="number" class="to" placeholder="To">
+    `;
+
+    document.getElementById("transitions").appendChild(div);
+}
+
+function generate() {
+    const states = document.getElementById("states").value;
+    const start = document.getElementById("start").value;
+
+    const finals = document.getElementById("finals")
+        .value.split(",")
+        .map(x => parseInt(x.trim()));
+
+    const transitions = [];
+    document.querySelectorAll("#transitions div").forEach(div => {
+        transitions.push({
+            from: parseInt(div.querySelector(".from").value),
+            symbol: div.querySelector(".symbol").value,
+            to: parseInt(div.querySelector(".to").value)
+        });
+    });
+
+    fetch("/generate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ states, transitions, start, finals })
+    })
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("output").innerText = data;
+    });
+}
+</script>
+
+</body>
+</html>
+<!--
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Regex Generator</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input, button { margin: 5px; padding: 5px; }
+    </style>
+</head>
+<body>
+
+<h2>FA → Regex (Arden’s Theorem)</h2>
+
+<label>States:</label>
+<input id="states" type="number"><br>
+
+<label>Start State:</label>
+<input id="start" type="number"><br>
+
+<label>Final States (comma separated):</label>
+<input id="finals"><br>
+
+<h3>Transitions</h3>
+<div id="transitions"></div>
+
+<button onclick="addTransition()">Add Transition</button>
+<button onclick="generate()">Generate Regex</button>
+
+<h3>Output:</h3>
+<p id="output"></p>
+
+<script>
+function addTransition() {
+    const div = document.createElement("div");
+    div.innerHTML = `
+        From: <input type="number" class="from">
+        Symbol: <input type="text" class="symbol" maxlength="1">
+        To: <input type="number" class="to">
+    `;
+    document.getElementById("transitions").appendChild(div);
+}
+
+function generate() {
+    const states = document.getElementById("states").value;
+    const start = document.getElementById("start").value;
+
+    const finals = document.getElementById("finals")
+        .value.split(",")
+        .map(x => parseInt(x.trim()));
+
+    const transitions = [];
+    document.querySelectorAll("#transitions div").forEach(div => {
+        transitions.push({
+            from: parseInt(div.querySelector(".from").value),
+            symbol: div.querySelector(".symbol").value,
+            to: parseInt(div.querySelector(".to").value)
+        });
+    });
+
+    fetch("/generate", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ states, transitions, start, finals })
+    })
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("output").innerText = data;
+    });
+}
+</script>
+
+</body>
+</html>
+
+-->
